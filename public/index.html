@@ -973,7 +973,11 @@ async function admin(m){
   m.innerHTML=`
     <section class="hero">
       <h1>Admin control center</h1>
-      <p>Monitor orders, manage workers and protect service quality.</p>
+<p>Monitor orders, manage workers and protect service quality.</p>
+<button class="btn" id="enableAdminNotifications" type="button">
+  Enable Admin Notifications
+</button>
+
     </section>
 
     <div class="grid">
@@ -1120,7 +1124,35 @@ async function admin(m){
       </div>
     </div>
   `;
-m.querySelectorAll('.priceForm').forEach(form=>{
+const notifyButton=m.querySelector('#enableAdminNotifications');
+
+if(notifyButton){
+  notifyButton.onclick=()=>{
+    notifyButton.disabled=true;
+    notifyButton.textContent='Requesting permission...';
+
+    OneSignalDeferred.push(async function(OneSignal){
+      try{
+        const granted=await OneSignal.Notifications.requestPermission();
+
+        if(granted){
+          toast('Admin notifications enabled!');
+        }else{
+          toast('Notification permission was not granted.');
+        }
+
+      }catch(err){
+        console.error('OneSignal error:',err);
+        toast('Could not enable notifications. Please try again.');
+
+      }finally{
+        notifyButton.disabled=false;
+        notifyButton.textContent='Enable Admin Notifications';
+      }
+    });
+  };
+}
+    m.querySelectorAll('.priceForm').forEach(form=>{
   form.onsubmit=async e=>{
     e.preventDefault();
 
